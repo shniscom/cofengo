@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSettings } from "@/lib/data";
+import { logPageView } from "@/lib/analytics";
 
 export const metadata: Metadata = {
   title: "İletişim | Cofengo",
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
+  logPageView("/iletisim");
   const settings = getSettings();
   const whatsappDigits = settings.whatsapp.replace(/\D/g, "");
 

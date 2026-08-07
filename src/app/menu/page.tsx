@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { getMenuWithItems } from "@/lib/data";
+import { getMenuWithItems, getLikeCounts, getApprovedCommentsByItem } from "@/lib/data";
 import ImageOrPlaceholder from "@/components/site/ImageOrPlaceholder";
+import ItemSocial from "@/components/site/ItemSocial";
+import { logPageView } from "@/lib/analytics";
 
 export const metadata: Metadata = {
   title: "Menü | Cofengo",
@@ -12,7 +14,10 @@ function formatPrice(price: number) {
 }
 
 export default async function MenuPage() {
+  logPageView("/menu");
   const categories = getMenuWithItems();
+  const likeCounts = getLikeCounts();
+  const commentsByItem = getApprovedCommentsByItem();
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-16">
@@ -80,6 +85,11 @@ export default async function MenuPage() {
                         Alerjen: {item.allergens}
                       </p>
                     )}
+                    <ItemSocial
+                      itemId={item.id}
+                      initialLikeCount={likeCounts[item.id] ?? 0}
+                      comments={commentsByItem[item.id] ?? []}
+                    />
                   </div>
                 </div>
               ))}

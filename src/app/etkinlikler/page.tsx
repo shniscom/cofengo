@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getEvents, type EventItem } from "@/lib/data";
 import ImageOrPlaceholder from "@/components/site/ImageOrPlaceholder";
 import { LightboxProvider, LightboxThumbnail } from "@/components/site/Lightbox";
+import { logPageView } from "@/lib/analytics";
 
 export const metadata: Metadata = {
   title: "Etkinlikler | Cofengo",
@@ -18,6 +19,7 @@ function formatDate(iso: string) {
 }
 
 export default async function EventsPage() {
+  logPageView("/etkinlikler");
   const events = getEvents({ onlyPublished: true });
   // eslint-disable-next-line react-hooks/purity -- sunucu bilesenidir, her istekte bir kez calisir
   const now = Date.now();

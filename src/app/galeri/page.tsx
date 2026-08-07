@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getGalleryImages } from "@/lib/data";
 import ImageOrPlaceholder from "@/components/site/ImageOrPlaceholder";
 import { LightboxProvider, LightboxThumbnail } from "@/components/site/Lightbox";
+import { logPageView } from "@/lib/analytics";
 
 export const metadata: Metadata = {
   title: "Galeri | Cofengo",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function GalleryPage() {
+  logPageView("/galeri");
   const images = getGalleryImages();
   const lightboxImages = images
     .filter((image) => image.imageUrl)

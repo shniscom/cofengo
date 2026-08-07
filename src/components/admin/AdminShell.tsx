@@ -3,10 +3,12 @@ import { logoutAction } from "@/lib/auth-actions";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Panel" },
+  { href: "/admin/istatistikler", label: "İstatistikler" },
   { href: "/admin/menu", label: "Menü" },
   { href: "/admin/fiyatlar", label: "Fiyatlar" },
   { href: "/admin/etkinlikler", label: "Etkinlikler" },
   { href: "/admin/galeri", label: "Galeri" },
+  { href: "/admin/yorumlar", label: "Yorumlar" },
   { href: "/admin/ayarlar", label: "Ayarlar" },
 ];
 

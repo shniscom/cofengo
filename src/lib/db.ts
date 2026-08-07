@@ -68,6 +68,47 @@ function runMigrations(db: DatabaseSync) {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS page_views (
+      id TEXT PRIMARY KEY,
+      path TEXT NOT NULL,
+      ip TEXT,
+      country TEXT,
+      region TEXT,
+      city TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS geo_cache (
+      ip TEXT PRIMARY KEY,
+      country TEXT,
+      region TEXT,
+      city TEXT,
+      resolved_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS item_likes (
+      id TEXT PRIMARY KEY,
+      item_id TEXT NOT NULL,
+      device_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (item_id) REFERENCES menu_items(id) ON DELETE CASCADE,
+      UNIQUE (item_id, device_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS item_comments (
+      id TEXT PRIMARY KEY,
+      item_id TEXT NOT NULL,
+      author_name TEXT NOT NULL,
+      comment TEXT NOT NULL,
+      is_approved INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (item_id) REFERENCES menu_items(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_page_views_created_at ON page_views(created_at);
+    CREATE INDEX IF NOT EXISTS idx_item_likes_item ON item_likes(item_id);
+    CREATE INDEX IF NOT EXISTS idx_item_comments_item ON item_comments(item_id);
+
     CREATE TABLE IF NOT EXISTS site_settings (
       id TEXT PRIMARY KEY,
       site_name TEXT NOT NULL DEFAULT 'Cofengo',

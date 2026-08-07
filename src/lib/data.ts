@@ -539,3 +539,208 @@ export function updateSettings(data: Partial<Omit<SiteSettings, "id">>) {
     merged.mapEmbedUrl
   );
 }
+
+// ---------- Ürün beğenileri ----------
+
+export function toggleItemLike(
+  itemId: string,
+  deviceId: string
+): { liked: boolean; count: number } {
+  const db = getDb();
+  const existing = db
+    .prepare("SELECT id FROM item_likes WHERE item_id = ? AND device_id = ?")
+    .get(itemId, deviceId) as { id: string } | undefined;
+
+  if (existing) {
+    db.prepare("DELETE FROM item_likes WHERE id = ?").run(existing.id);
+  } else {
+    db.prepare(
+      "INSERT INTO item_likes (id, item_id, device_id, created_at) VALUES (?, ?, ?, ?)"
+    ).run(randomUUID(), itemId, deviceId, now());
+  }
+
+  const count = (
+    db.prepare("SELECT COUNT(*) as c FROM item_likes WHERE item_id = ?").get(itemId) as {
+      c: number;
+    }
+  ).c;
+
+  return { liked: !existing, count };
+}
+
+export function getLikeStatus(
+  itemId: string,
+  deviceId: string
+): { liked: boolean; count: number } {
+  const db = getDb();
+  const liked = !!db
+    .prepare("SELECT id FROM item_likes WHERE item_id = ? AND device_id = ?")
+    .get(itemId, deviceId);
+  const count = (
+    db.prepare("SELECT COUNT(*) as c FROM item_likes WHERE item_id = ?").get(itemId) as {
+      c: number;
+    }
+  ).c;
+  return { liked, count };
+}
+
+export function getLikeCounts(): Record<string, number> {
+  const db = getDb();
+  const rows = db
+    .prepare("SELECT item_id, COUNT(*) as c FROM item_likes GROUP BY item_id")
+    .all() as { item_id: string; c: number }[];
+  const map: Record<string, number> = {};
+  for (const r of rows) map[r.item_id] = r.c;
+  return map;
+}
+
+export function getTopLikedItems(limit = 5): { itemId: string; name: string; count: number }[] {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT mi.id as itemId, mi.name as name, COUNT(il.id) as count
+       FROM item_likes il
+       JOIN menu_items mi ON mi.id = il.item_id
+       GROUP BY mi.id
+       ORDER BY count DESC
+       LIMIT ?`
+    )
+    .all(limit) as { itemId: string; name: string; count: number }[];
+}
+
+// ---------- Ürün yorumları ----------
+
+export type ItemComment = {
+  id: string;
+  itemId: string;
+  authorName: string;
+  comment: string;
+  isApproved: boolean;
+  createdAt: string;
+};
+
+function mapComment(row: Record<string, unknown>): ItemComment {
+  return {
+    id: row.id as string,
+    itemId: row.item_id as string,
+    authorName: row.author_name as string,
+    comment: row.comment as string,
+    isApproved: Number(row.is_approved) === 1,
+    createdAt: row.created_at as string,
+  };
+}
+
+export function createComment(
+  itemId: string,
+  authorName: string,
+  comment: string
+): ItemComment {
+  const db = getDb();
+  const id = randomUUID();
+  const ts = now();
+  db.prepare(
+    "INSERT INTO item_comments (id, item_id, author_name, comment, is_approved, created_at) VALUES (?, ?, ?, ?, 0, ?)"
+  ).run(id, itemId, authorName, comment, ts);
+  return { id, itemId, authorName, comment, isApproved: false, createdAt: ts };
+}
+
+export function getApprovedCommentsByItem(): Record<string, ItemComment[]> {
+  const db = getDb();
+  const rows = db
+    .prepare("SELECT * FROM item_comments WHERE is_approved = 1 ORDER BY created_at DESC")
+    .all() as Record<string, unknown>[];
+  const map: Record<string, ItemComment[]> = {};
+  for (const row of rows) {
+    const comment = mapComment(row);
+    if (!map[comment.itemId]) map[comment.itemId] = [];
+    map[comment.itemId].push(comment);
+  }
+  return map;
+}
+
+export function getPendingComments(): (ItemComment & { itemName: string })[] {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      `SELECT ic.*, mi.name as item_name FROM item_comments ic
+       JOIN menu_items mi ON mi.id = ic.item_id
+       WHERE ic.is_approved = 0
+       ORDER BY ic.created_at ASC`
+    )
+    .all() as Record<string, unknown>[];
+  return rows.map((row) => ({ ...mapComment(row), itemName: row.item_name as string }));
+}
+
+export function getApprovedCommentsAdmin(): (ItemComment & { itemName: string })[] {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      `SELECT ic.*, mi.name as item_name FROM item_comments ic
+       JOIN menu_items mi ON mi.id = ic.item_id
+       WHERE ic.is_approved = 1
+       ORDER BY ic.created_at DESC
+       LIMIT 100`
+    )
+    .all() as Record<string, unknown>[];
+  return rows.map((row) => ({ ...mapComment(row), itemName: row.item_name as string }));
+}
+
+export function approveComment(id: string) {
+  const db = getDb();
+  db.prepare("UPDATE item_comments SET is_approved = 1 WHERE id = ?").run(id);
+}
+
+export function deleteComment(id: string) {
+  const db = getDb();
+  db.prepare("DELETE FROM item_comments WHERE id = ?").run(id);
+}
+
+export function getPendingCommentCount(): number {
+  const db = getDb();
+  return (
+    db.prepare("SELECT COUNT(*) as c FROM item_comments WHERE is_approved = 0").get() as {
+      c: number;
+    }
+  ).c;
+}
+
+// ---------- Genel site istatistikleri ----------
+
+export function getSiteStats() {
+  const db = getDb();
+  const totalCategories = (
+    db.prepare("SELECT COUNT(*) as c FROM menu_categories").get() as { c: number }
+  ).c;
+  const totalItems = (db.prepare("SELECT COUNT(*) as c FROM menu_items").get() as { c: number })
+    .c;
+  const avgPriceRow = db.prepare("SELECT AVG(price) as avg FROM menu_items").get() as {
+    avg: number | null;
+  };
+  const totalEvents = (db.prepare("SELECT COUNT(*) as c FROM events").get() as { c: number }).c;
+  const totalGalleryImages = (
+    db.prepare("SELECT COUNT(*) as c FROM gallery_images").get() as { c: number }
+  ).c;
+
+  const perCategory = db
+    .prepare(
+      `SELECT mc.name as name, AVG(mi.price) as avg, COUNT(mi.id) as count
+       FROM menu_categories mc
+       LEFT JOIN menu_items mi ON mi.category_id = mc.id
+       GROUP BY mc.id
+       ORDER BY mc.sort_order ASC`
+    )
+    .all() as { name: string; avg: number | null; count: number }[];
+
+  return {
+    totalCategories,
+    totalItems,
+    totalEvents,
+    totalGalleryImages,
+    averagePrice: avgPriceRow.avg ?? 0,
+    perCategory: perCategory.map((c) => ({
+      name: c.name,
+      average: c.avg ?? 0,
+      count: c.count,
+    })),
+  };
+}

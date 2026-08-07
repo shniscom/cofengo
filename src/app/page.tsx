@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSettings, getMenuWithItems, getEvents, getGalleryImages } from "@/lib/data";
 import ImageOrPlaceholder from "@/components/site/ImageOrPlaceholder";
+import { logPageView } from "@/lib/analytics";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("tr-TR", {
@@ -15,6 +16,7 @@ function formatPrice(price: number) {
 }
 
 export default async function Home() {
+  logPageView("/");
   const settings = getSettings();
   const menu = getMenuWithItems();
   const events = getEvents({ onlyPublished: true }).slice(0, 2);
