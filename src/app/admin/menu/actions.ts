@@ -5,9 +5,11 @@ import {
   createMenuCategory,
   updateMenuCategory,
   deleteMenuCategory,
+  moveMenuCategory,
   createMenuItem,
   updateMenuItem,
   deleteMenuItem,
+  moveMenuItem,
   getMenuWithItems,
 } from "@/lib/data";
 import { saveUploadedImage, deleteUploadedImage } from "@/lib/uploads";
@@ -39,6 +41,14 @@ export async function deleteCategoryAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   deleteMenuCategory(id);
+  revalidateMenuPaths();
+}
+
+export async function moveCategoryAction(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const direction = String(formData.get("direction") ?? "");
+  if (!id || (direction !== "up" && direction !== "down")) return;
+  moveMenuCategory(id, direction);
   revalidateMenuPaths();
 }
 
@@ -111,5 +121,13 @@ export async function deleteItemAction(formData: FormData) {
   if (!id) return;
   deleteMenuItem(id);
   if (imageUrl) await deleteUploadedImage(imageUrl);
+  revalidateMenuPaths();
+}
+
+export async function moveItemAction(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const direction = String(formData.get("direction") ?? "");
+  if (!id || (direction !== "up" && direction !== "down")) return;
+  moveMenuItem(id, direction);
   revalidateMenuPaths();
 }

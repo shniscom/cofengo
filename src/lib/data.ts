@@ -189,6 +189,31 @@ export function deleteMenuCategory(id: string) {
   db.prepare("DELETE FROM menu_categories WHERE id = ?").run(id);
 }
 
+export function moveMenuCategory(id: string, direction: "up" | "down") {
+  const db = getDb();
+  const categories = db
+    .prepare("SELECT id, sort_order FROM menu_categories ORDER BY sort_order ASC, created_at ASC")
+    .all() as { id: string; sort_order: number }[];
+  const idx = categories.findIndex((c) => c.id === id);
+  if (idx === -1) return;
+  const swapIdx = direction === "up" ? idx - 1 : idx + 1;
+  if (swapIdx < 0 || swapIdx >= categories.length) return;
+
+  const a = categories[idx];
+  const b = categories[swapIdx];
+  const ts = now();
+  db.prepare("UPDATE menu_categories SET sort_order = ?, updated_at = ? WHERE id = ?").run(
+    b.sort_order,
+    ts,
+    a.id
+  );
+  db.prepare("UPDATE menu_categories SET sort_order = ?, updated_at = ? WHERE id = ?").run(
+    a.sort_order,
+    ts,
+    b.id
+  );
+}
+
 // ---------- Menu items ----------
 
 export function createMenuItem(data: {
@@ -291,6 +316,62 @@ export function updateMenuItem(
 export function deleteMenuItem(id: string) {
   const db = getDb();
   db.prepare("DELETE FROM menu_items WHERE id = ?").run(id);
+}
+
+export function moveMenuItem(id: string, direction: "up" | "down") {
+  const db = getDb();
+  const current = db.prepare("SELECT category_id FROM menu_items WHERE id = ?").get(id) as
+    | { category_id: string }
+    | undefined;
+  if (!current) return;
+
+  const items = db
+    .prepare(
+      "SELECT id, sort_order FROM menu_items WHERE category_id = ? ORDER BY sort_order ASC, created_at ASC"
+    )
+    .all(current.category_id) as { id: string; sort_order: number }[];
+  const idx = items.findIndex((i) => i.id === id);
+  if (idx === -1) return;
+  const swapIdx = direction === "up" ? idx - 1 : idx + 1;
+  if (swapIdx < 0 || swapIdx >= items.length) return;
+
+  const a = items[idx];
+  const b = items[swapIdx];
+  const ts = now();
+  db.prepare("UPDATE menu_items SET sort_order = ?, updated_at = ? WHERE id = ?").run(
+    b.sort_order,
+    ts,
+    a.id
+  );
+  db.prepare("UPDATE menu_items SET sort_order = ?, updated_at = ? WHERE id = ?").run(
+    a.sort_order,
+    ts,
+    b.id
+  );
+}
+
+export function updateMenuItemPrices(updates: { id: string; price: number }[]) {
+  const db = getDb();
+  const ts = now();
+  const stmt = db.prepare("UPDATE menu_items SET price = ?, updated_at = ? WHERE id = ?");
+  for (const update of updates) {
+    if (!update.id || Number.isNaN(update.price)) continue;
+    stmt.run(update.price, ts, update.id);
+  }
+}
+
+export function applyBulkPriceChange(percent: number) {
+  const db = getDb();
+  const ts = now();
+  const items = db.prepare("SELECT id, price FROM menu_items").all() as {
+    id: string;
+    price: number;
+  }[];
+  const stmt = db.prepare("UPDATE menu_items SET price = ?, updated_at = ? WHERE id = ?");
+  for (const item of items) {
+    const newPrice = Math.round(item.price * (1 + percent / 100) * 100) / 100;
+    stmt.run(newPrice, ts, item.id);
+  }
 }
 
 // ---------- Events ----------
