@@ -10,6 +10,8 @@ self.addEventListener("push", (event) => {
       icon: "/servis-icon/192",
       vibrate: [300, 150, 300, 150, 300],
       requireInteraction: true,
+      // Ayni etiketli ikinci bildirim listede tek kalir ama yeniden ses verir.
+      ...(data.tag ? { tag: data.tag, renotify: true } : {}),
     })
   );
 });

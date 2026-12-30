@@ -2,7 +2,7 @@
 
 import { after } from "next/server";
 import { getSession, requireStaff } from "@/lib/guard";
-import { notifyStaff, removeSubscription, saveSubscription, type PushSubscriptionInput } from "@/lib/push";
+import { alertStaff, notifyStaff, removeSubscription, saveSubscription, type PushSubscriptionInput } from "@/lib/push";
 import { createOrderCode, openRewards, openWins, redeemReward, redeemWin, todaysCodes } from "@/lib/games";
 import { activeOrders, closeCall, openCalls, setOrderStatus, type OrderStatus } from "@/lib/service";
 
@@ -57,7 +57,7 @@ export async function testPushAction(endpoint: string, delayed = false) {
     // Uygulama kapatilsa da sunucu bildirimi sonradan gonderir.
     after(async () => {
       await new Promise((resolve) => setTimeout(resolve, 15000));
-      await send();
+      await alertStaff("Cofengo deneme", "Bildirimler çalışıyor ✓", String(endpoint));
     });
     return true;
   }

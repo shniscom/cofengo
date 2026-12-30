@@ -71,7 +71,17 @@ export function removeSubscription(endpoint: string) {
   table().prepare("DELETE FROM push_subs WHERE endpoint = ?").run(String(endpoint));
 }
 
-export async function notifyStaff(title: string, body: string, only?: string): Promise<number> {
+// Cagri ve sipariste zil iki kez calsin diye ayni bildirim kisa arayla tekrarlanir.
+export async function alertStaff(title: string, body: string, only?: string) {
+  const tag = crypto.randomUUID();
+  const sent = await notifyStaff(title, body, only, tag);
+  if (!sent) return 0;
+  await new Promise((resolve) => setTimeout(resolve, 4000));
+  await notifyStaff(title, body, only, tag);
+  return sent;
+}
+
+export async function notifyStaff(title: string, body: string, only?: string, tag?: string): Promise<number> {
   const db = table();
   const { staffVersion } = getConfig();
   const rows = db.prepare("SELECT * FROM push_subs").all() as {
@@ -86,7 +96,7 @@ export async function notifyStaff(title: string, body: string, only?: string): P
     subject: process.env.APP_URL?.startsWith("https://") ? process.env.APP_URL : "https://cofengo.shnai.cloud",
     ...keys,
   };
-  const payload = JSON.stringify({ title, body });
+  const payload = JSON.stringify({ title, body, tag });
   let sent = 0;
   await Promise.all(
     rows.map(async (row) => {

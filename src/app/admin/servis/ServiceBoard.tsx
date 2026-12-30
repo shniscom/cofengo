@@ -21,6 +21,26 @@ const soundStore = {
   },
 };
 
+// "Ding-dong" servis zili, iki kez tekrarlanir.
+function playOrderSound(ctx: AudioContext) {
+  const notes: [number, number][] = [[1319, 0], [1047, 0.35], [1319, 1.2], [1047, 1.55]];
+  for (const [frequency, delay] of notes) {
+    const start = ctx.currentTime + delay;
+    // Temel ton ve ust ton birlikte: telefon hoparlorunde daha gur duyulur.
+    for (const [ratio, volume] of [[1, 0.7], [2, 0.3]]) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = frequency * ratio;
+      gain.gain.setValueAtTime(volume, start);
+      gain.gain.exponentialRampToValueAtTime(0.01, start + 0.7);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.7);
+    }
+  }
+}
+
 export default function ServiceBoard({ initial }: { initial: Board }) {
   const [board, setBoard] = useState(initial);
   const [code, setCode] = useState("");
@@ -59,15 +79,7 @@ export default function ServiceBoard({ initial }: { initial: Board }) {
     fresh.forEach((x) => seen.current.add(x.id));
     const ctx = audio.current;
     if (!fresh.length || !sound || !ctx) return;
-    [0, 0.25].forEach((delay) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = 880;
-      gain.gain.value = 0.2;
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(ctx.currentTime + delay);
-      osc.stop(ctx.currentTime + delay + 0.15);
-    });
+    playOrderSound(ctx);
   }, [board, sound]);
 
   const run = (...args: Parameters<typeof serviceAction>) => start(async () => setBoard(await serviceAction(...args)));
@@ -82,7 +94,8 @@ export default function ServiceBoard({ initial }: { initial: Board }) {
         className={ghost}
         onClick={() => {
           audio.current ??= new AudioContext();
-          audio.current.resume();
+          const ctx = audio.current;
+          ctx.resume().then(() => !sound && playOrderSound(ctx));
           soundStore.set(!sound);
         }}
       >
