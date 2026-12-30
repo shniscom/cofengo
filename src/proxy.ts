@@ -20,6 +20,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // Personel yalnizca servis ekranini gorebilir.
+  if (session.role === "staff" && pathname !== "/admin/servis") {
+    return NextResponse.redirect(new URL("/admin/servis", request.url));
+  }
+
   return NextResponse.next();
 }
 

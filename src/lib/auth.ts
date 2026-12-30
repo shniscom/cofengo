@@ -14,8 +14,14 @@ function getSecretKey() {
   return new TextEncoder().encode(secret);
 }
 
-export async function createSessionToken(username: string): Promise<string> {
-  return new SignJWT({ username })
+export type Role = "admin" | "staff";
+
+export async function createSessionToken(
+  username: string,
+  role: Role = "admin",
+  version = ""
+): Promise<string> {
+  return new SignJWT({ username, role, version })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(Math.floor(Date.now() / 1000) + SESSION_DURATION_SECONDS)
@@ -24,11 +30,16 @@ export async function createSessionToken(username: string): Promise<string> {
 
 export async function verifySessionToken(
   token: string
-): Promise<{ username: string } | null> {
+): Promise<{ username: string; role: Role; version: string } | null> {
   try {
     const { payload } = await jwtVerify(token, getSecretKey());
     if (typeof payload.username === "string") {
-      return { username: payload.username };
+      // Rol bilgisi olmayan eski oturumlar yalnizca admine verilmisti.
+      return {
+        username: payload.username,
+        role: payload.role === "staff" ? "staff" : "admin",
+        version: typeof payload.version === "string" ? payload.version : "",
+      };
     }
     return null;
   } catch {

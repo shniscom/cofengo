@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { logoutAction } from "@/lib/auth-actions";
+import { getSession } from "@/lib/guard";
 
 const GROUPS = [
   {
@@ -27,7 +28,11 @@ const GROUPS = [
   },
 ];
 
-export default function AdminShell({ children }: { children: React.ReactNode }) {
+export default async function AdminShell({ children }: { children: React.ReactNode }) {
+  const staff = (await getSession())?.role === "staff";
+  const groups = staff
+    ? [{ title: "Personel", items: GROUPS[0].items.filter((i) => i.href === "/admin/servis") }]
+    : GROUPS;
   const link =
     "flex-none whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-espresso-light transition-colors hover:bg-cream-dark hover:text-espresso";
   return (
@@ -44,7 +49,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             </div>
           </div>
           <nav className="mt-2 flex gap-1 overflow-x-auto md:flex-col">
-            {GROUPS.map((group) => (
+            {groups.map((group) => (
               <div key={group.title} className="flex gap-1 md:flex-col">
                 <p className="hidden px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-widest text-caramel md:block">{group.title}</p>
                 {group.items.map((item) => (

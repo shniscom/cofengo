@@ -9,6 +9,7 @@ import {
   createSessionToken,
 } from "@/lib/auth";
 import { tooMany } from "@/lib/rate-limit";
+import { checkStaffCredentials } from "@/lib/staff";
 
 export type LoginFormState = {
   error: string | null;
@@ -30,11 +31,15 @@ export async function loginAction(
     return { error: "Çok fazla deneme yapıldı, 10 dakika sonra tekrar deneyin." };
   }
 
-  if (!checkCredentials(username, password)) {
+  const isAdmin = checkCredentials(username, password);
+  const staffVersion = isAdmin ? null : checkStaffCredentials(username, password);
+  if (!isAdmin && staffVersion === null) {
     return { error: "Kullanıcı adı veya şifre hatalı." };
   }
 
-  const token = await createSessionToken(username);
+  const token = isAdmin
+    ? await createSessionToken(username)
+    : await createSessionToken(username, "staff", staffVersion!);
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
@@ -44,7 +49,7 @@ export async function loginAction(
     maxAge: SESSION_MAX_AGE,
   });
 
-  redirect("/admin");
+  redirect(isAdmin ? "/admin" : "/admin/servis");
 }
 
 export async function logoutAction() {

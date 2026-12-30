@@ -3,6 +3,7 @@ import AdminShell from "@/components/admin/AdminShell";
 import { card, input, label, primary } from "@/components/admin/ui";
 import { getConfig } from "@/lib/config";
 import { saveCafeAction } from "./actions";
+import StaffForm from "./StaffForm";
 
 export default async function CafeSettingsPage() {
   const c = getConfig();
@@ -66,6 +67,7 @@ export default async function CafeSettingsPage() {
         </section>
         <button className={primary}>Kaydet</button>
       </form>
+      <StaffForm username={c.staffUsername} />
     </AdminShell>
   );
 }
