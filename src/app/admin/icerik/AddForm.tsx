@@ -66,6 +66,8 @@ export default function AddForm({ kind }: { kind: ContentKind }) {
             />
             <button type="button" onClick={search} disabled={pending || query.length < 2} className={`${primary} mt-1`}>Ara</button>
           </div>
+          {pending && <p className="mt-2 text-sm text-espresso-light">Aranıyor…</p>}
+          {message && <p role="status" className="mt-2 text-sm font-medium text-caramel-dark">{message}</p>}
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {results.map((r) => (
               <button key={r.id} type="button" onClick={() => select(r.id)} className={`${ghost} flex items-center gap-3 text-left`}>
@@ -96,7 +98,7 @@ export default function AddForm({ kind }: { kind: ContentKind }) {
         <Fields kind={kind} values={form.values} />
         <button type="submit" disabled={pending} className={primary}>Sıraya Ekle</button>
       </form>
-      {message && <p className="mt-2 text-sm font-medium text-caramel-dark">{message}</p>}
+      {kind !== "film" && message && <p role="status" className="mt-2 text-sm font-medium text-caramel-dark">{message}</p>}
     </section>
   );
 }
