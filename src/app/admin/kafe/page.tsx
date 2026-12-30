@@ -26,7 +26,7 @@ export default async function CafeSettingsPage() {
   const secret = (name: "tmdbKey" | "omdbKey", title: string) => (
     <label className={label}>
       {title}
-      <input name={name} type="password" autoComplete="off" placeholder={c[name] ? "Kayıtlı ✓ (değiştirmek için yazın)" : "Henüz girilmedi"} className={input} />
+      <input name={name} type="text" autoComplete="off" spellCheck={false} data-1p-ignore data-lpignore="true" style={{ WebkitTextSecurity: "disc" } as React.CSSProperties} placeholder={c[name] ? "Kayıtlı ✓ (değiştirmek için yazın)" : "Henüz girilmedi"} className={input} />
     </label>
   );
 

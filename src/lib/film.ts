@@ -20,6 +20,8 @@ async function tmdb<T>(path: string, params: Record<string, string> = {}): Promi
     headers: isToken ? { Authorization: `Bearer ${tmdbKey}` } : undefined,
     signal: AbortSignal.timeout(8000),
   });
+  if (response.status === 401)
+    throw new Error("TMDB anahtarı geçersiz. Kafe Ayarları sayfasında anahtarı yeniden yapıştırıp kaydedin.");
   if (!response.ok) throw new Error(`Film servisi yanıt vermedi (${response.status}).`);
   return response.json() as Promise<T>;
 }
