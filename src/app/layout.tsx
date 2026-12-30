@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Header from "@/components/site/Header";
-import Footer from "@/components/site/Footer";
-import WhatsAppButton from "@/components/site/WhatsAppButton";
 
 export const metadata: Metadata = {
   title: "Cofengo | Cafe & Restoran",
@@ -10,26 +7,16 @@ export const metadata: Metadata = {
     "Cofengo - şehrin kalbinde sıcacık bir mola noktası. Menümüzü, etkinliklerimizi keşfedin ve bize ulaşın.",
 };
 
-// Tum site SQLite veritabanindan okuyor (menu, etkinlik, ayarlar v.b.).
-// Sayfalarin build anindaki verimi degil, her istekte GUNCEL veriyi
-// gostermesi icin statik on-uretimi (static prerendering) devre disi
-// birakiyoruz - aksi halde admin panelden yapilan degisiklikler siteye
-// ancak yeni bir "npm run build" ile yansirdi.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1d120c" };
+
+// Tum icerik SQLite'tan okunur; admin degisiklikleri aninda gorunsun diye
+// statik on-uretim kapali.
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="tr" className="h-full scroll-smooth antialiased">
-      <body className="flex min-h-full flex-col bg-cream text-espresso">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <WhatsAppButton />
-      </body>
+      <body className="flex min-h-full flex-col bg-cream text-espresso">{children}</body>
     </html>
   );
 }

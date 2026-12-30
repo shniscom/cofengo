@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/guard";
 import { revalidatePath } from "next/cache";
 import { createGalleryImage, deleteGalleryImage, getGalleryImages } from "@/lib/data";
 import { saveUploadedImage, deleteUploadedImage } from "@/lib/uploads";
@@ -12,6 +13,7 @@ function revalidateGalleryPaths() {
 }
 
 export async function uploadGalleryImageAction(formData: FormData) {
+  await requireAdmin();
   const imageFile = formData.get("image");
   const caption = String(formData.get("caption") ?? "").trim();
 
@@ -28,6 +30,7 @@ export async function uploadGalleryImageAction(formData: FormData) {
 }
 
 export async function deleteGalleryImageAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const imageUrl = String(formData.get("imageUrl") ?? "");
   if (!id) return;

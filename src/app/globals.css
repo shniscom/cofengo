@@ -1,6 +1,9 @@
 @import "tailwindcss";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/dancing-script";
 
-:root {
+@theme {
   --color-cream: #faf5ee;
   --color-cream-dark: #f0e6d8;
   --color-espresso: #3b2a20;
@@ -10,20 +13,13 @@
   --color-caramel-dark: #a86a34;
   --color-sage: #6f7d5e;
   --color-cardline: #e7dbc9;
+  --color-night: #1d120c;
+  --color-gold: #f0c27b;
 }
 
-@theme inline {
-  --color-cream: var(--color-cream);
-  --color-cream-dark: var(--color-cream-dark);
-  --color-espresso: var(--color-espresso);
-  --color-espresso-light: var(--color-espresso-light);
-  --color-coffee: var(--color-coffee);
-  --color-caramel: var(--color-caramel);
-  --color-caramel-dark: var(--color-caramel-dark);
-  --color-sage: var(--color-sage);
-  --color-cardline: var(--color-cardline);
-  --font-serif-display: Georgia, "Times New Roman", Times, serif;
-  --font-sans-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+:root {
+  --font-serif-display: "Playfair Display Variable", Georgia, serif;
+  --font-sans-body: "Manrope Variable", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 body {
@@ -32,6 +28,125 @@ body {
   font-family: var(--font-sans-body);
 }
 
-.font-display {
-  font-family: var(--font-serif-display);
+.font-display { font-family: var(--font-serif-display); }
+.font-script { font-family: "Dancing Script Variable", cursive; }
+
+/* ---------- QR sahnesi ---------- */
+.stage {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, #4a2d1c 0%, var(--color-night) 62%);
+  color: var(--color-cream);
+}
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+.glass {
+  background: linear-gradient(160deg, rgba(255, 244, 228, 0.13), rgba(255, 244, 228, 0.05));
+  border: 1px solid rgba(255, 236, 210, 0.16);
+  backdrop-filter: blur(14px);
+}
+.shimmer-text {
+  background: linear-gradient(100deg, #faf5ee 30%, #f0c27b 50%, #faf5ee 70%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 5s linear infinite;
+}
+
+.rise { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pop { animation: pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.float { animation: float 4s ease-in-out infinite; }
+
+/* ---------- Intro ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-night);
+  color: var(--color-cream);
+  animation: introOut 0.6s ease 2.3s forwards;
+}
+.intro path.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.2s ease forwards;
+}
+.intro path.steam { animation: draw 0.8s ease 0.8s forwards, steam 1.6s ease-in-out 1.6s infinite; }
+
+/* ---------- Hediye kutusu ---------- */
+.gift-box { position: relative; width: 190px; height: 180px; margin: 0 auto; }
+.gift-box .body, .gift-box .lid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #d99a5b, #9c5a2b);
+  box-shadow: inset 0 -10px 24px rgba(0, 0, 0, 0.25);
+}
+.gift-box .body { bottom: 0; height: 128px; margin: 0 12px; }
+.gift-box .lid { top: 24px; height: 44px; z-index: 2; }
+.gift-box .body::after, .gift-box .lid::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 28px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #f3d5a3, #fff1d2, #e8bd7c);
+}
+.gift-box .bow {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 44px;
+  z-index: 3;
+}
+.gift-idle { animation: wiggle 2.4s ease-in-out infinite; }
+.gift-shake { animation: shake 0.35s linear infinite; }
+.gift-open .lid { animation: lidFly 0.8s cubic-bezier(0.3, 0.7, 0.4, 1) forwards; }
+.gift-open .bow { animation: lidFly 0.8s cubic-bezier(0.3, 0.7, 0.4, 1) forwards; }
+.rays {
+  position: absolute;
+  inset: -90px;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(rgba(240, 194, 123, 0.28) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 20%, transparent 68%);
+  animation: spin 16s linear infinite;
+}
+
+/* Ne yesem sonucundan menuye gelindiginde urunu vurgula */
+.menu-item:target { animation: highlight 2.6s ease 0.2s 2; border-radius: 1rem; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes float { 50% { transform: translateY(-7px); } }
+@keyframes drift { to { transform: translate(40px, 60px) scale(1.25); } }
+@keyframes shimmer { from { background-position: 220% 0; } to { background-position: -220% 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes steam { 50% { transform: translateY(-4px); opacity: 0.5; } }
+@keyframes introOut { to { opacity: 0; visibility: hidden; } }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-6deg); } 84% { transform: rotate(5deg); } 92% { transform: rotate(-3deg); } }
+@keyframes shake { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-5px, 1px) rotate(-5deg); } 75% { transform: translate(5px, -1px) rotate(5deg); } }
+@keyframes lidFly { to { transform: translate(60px, -150px) rotate(38deg); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes highlight { 50% { background: rgba(193, 133, 74, 0.28); box-shadow: 0 0 0 10px rgba(193, 133, 74, 0.28); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+  .intro { display: none; }
 }

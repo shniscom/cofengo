@@ -1,9 +1,11 @@
 "use server";
 
+import { requireAdmin } from "@/lib/guard";
 import { revalidatePath } from "next/cache";
 import { updateSettings } from "@/lib/data";
 
 export async function updateSettingsAction(formData: FormData) {
+  await requireAdmin();
   const get = (key: string) => String(formData.get(key) ?? "").trim();
 
   updateSettings({

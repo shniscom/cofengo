@@ -127,3 +127,26 @@ src/
 scripts/
   seed.mjs          → örnek menü/etkinlik verisi ekler
 ```
+
+## QR Sistemi (birleşik sürüm)
+
+Eski FengoQR bu projeye taşındı. Müşteri sayfası: `/qr`, yönetim: `/admin`.
+
+| Admin bölümü | Ne işe yarar |
+| --- | --- |
+| Servis & Kodlar | Sipariş kodu, garson çağrıları, siparişler, kazanılan hediyeler |
+| Video · Söz · Film | Sıralı içerik; süresi dolunca sıradaki kendiliğinden yayına girer |
+| Hediye & Oyunlar | Hediyeler, çıkma ağırlıkları, günlük sınır, ne yesem/ne içsem listeleri |
+| QR Baskı | A6 / A5 / etiket çıktısı, PNG indirme, masaya özel QR |
+| Kafe Ayarları | Özellik aç/kapat, Wi-Fi, Google yorum, TikTok, film API anahtarları |
+
+### Yayına alma (Coolify)
+
+1. **Önce yedek alın:** sunucuda `/app/data` ve `/app/public/uploads`.
+2. Bu klasörün içeriğini mevcut `cofengo` deposuna gönderin, yeniden deploy edin.
+   Volume'lar aynı kalır; menü korunur, yeni tablolar kendiliğinden eklenir.
+3. İsteğe bağlı ortam değişkeni: `APP_URL` (varsayılan `https://cofengo.shnai.cloud`).
+4. Panelden: Hediyeler → "Önerilen hediyeleri ekle", Video · Söz · Film içeriklerini girin.
+   FengoQR'daki içerikler otomatik taşınmaz.
+5. Her şey çalışınca `fengoqr.shnai.cloud` adresini `https://cofengo.shnai.cloud/qr`
+   adresine yönlendirin ve eski uygulamayı durdurun.

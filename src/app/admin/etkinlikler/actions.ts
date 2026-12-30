@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/guard";
 import { revalidatePath } from "next/cache";
 import { createEvent, updateEvent, deleteEvent } from "@/lib/data";
 import { saveUploadedImage, deleteUploadedImage } from "@/lib/uploads";
@@ -18,6 +19,7 @@ function toIsoDate(value: string): string | null {
 }
 
 export async function createEventAction(formData: FormData) {
+  await requireAdmin();
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const dateRaw = String(formData.get("eventDate") ?? "");
@@ -43,6 +45,7 @@ export async function createEventAction(formData: FormData) {
 }
 
 export async function updateEventAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -75,6 +78,7 @@ export async function updateEventAction(formData: FormData) {
 }
 
 export async function deleteEventAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const imageUrl = String(formData.get("imageUrl") ?? "");
   if (!id) return;

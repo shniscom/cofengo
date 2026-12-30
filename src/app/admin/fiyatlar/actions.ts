@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/guard";
 import { revalidatePath } from "next/cache";
 import { getMenuWithItems, updateMenuItemPrices, applyBulkPriceChange } from "@/lib/data";
 
@@ -12,6 +13,7 @@ function revalidatePricePaths() {
 }
 
 export async function bulkUpdatePricesAction(formData: FormData) {
+  await requireAdmin();
   const categories = getMenuWithItems();
   const allItems = categories.flatMap((c) => c.items);
 
@@ -33,6 +35,7 @@ export async function bulkUpdatePricesAction(formData: FormData) {
 }
 
 export async function applyBulkPercentAction(formData: FormData) {
+  await requireAdmin();
   const percentRaw = String(formData.get("percent") ?? "").replace(",", ".");
   const percent = Number(percentRaw);
   if (Number.isNaN(percent) || percent === 0) return;

@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/guard";
 import { revalidatePath } from "next/cache";
 import { approveComment, deleteComment } from "@/lib/data";
 
@@ -10,6 +11,7 @@ function revalidateCommentPaths() {
 }
 
 export async function approveCommentAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   approveComment(id);
@@ -17,6 +19,7 @@ export async function approveCommentAction(formData: FormData) {
 }
 
 export async function deleteCommentAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   deleteComment(id);

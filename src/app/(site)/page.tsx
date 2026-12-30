@@ -28,13 +28,13 @@ export default async function Home() {
     <div>
       {/* Hero */}
       <section className="border-b border-cardline bg-gradient-to-b from-cream-dark to-cream px-6 py-16 text-center md:py-24">
-        <h1 className="font-display mx-auto max-w-3xl text-4xl font-bold leading-tight text-espresso md:text-5xl">
+        <h1 className="rise font-display mx-auto max-w-3xl text-4xl font-bold leading-tight text-espresso md:text-5xl">
           {settings.heroTitle}
         </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg text-espresso-light">
+        <p className="rise mx-auto mt-4 max-w-xl text-lg text-espresso-light">
           {settings.heroSubtitle}
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <div className="rise mt-8 flex flex-wrap items-center justify-center gap-4" style={{ animationDelay: "0.2s" }}>
           <Link
             href="/menu"
             className="rounded-full bg-espresso px-6 py-3 text-sm font-semibold text-cream transition-colors hover:bg-espresso-light"

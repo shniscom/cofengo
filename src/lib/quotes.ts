@@ -1,0 +1,21 @@
+// Hazir oneriler: telif sorunu olmayan, yaygin bilinen sozler ve atasozleri.
+export const QUOTE_SUGGESTIONS: { text: string; author: string }[] = [
+  { text: "Bir fincan kahvenin kırk yıl hatırı vardır.", author: "Atasözü" },
+  { text: "Hayatta en hakiki mürşit ilimdir.", author: "Mustafa Kemal Atatürk" },
+  { text: "Yurtta sulh, cihanda sulh.", author: "Mustafa Kemal Atatürk" },
+  { text: "Sevelim, sevilelim; dünya kimseye kalmaz.", author: "Yunus Emre" },
+  { text: "Yaratılanı severiz Yaratan'dan ötürü.", author: "Yunus Emre" },
+  { text: "İlim ilim bilmektir, ilim kendin bilmektir.", author: "Yunus Emre" },
+  { text: "İncinsen de incitme.", author: "Hacı Bektaş Veli" },
+  { text: "Bir olalım, iri olalım, diri olalım.", author: "Hacı Bektaş Veli" },
+  { text: "Dilde, fikirde, işte birlik.", author: "İsmail Gaspıralı" },
+  { text: "Düşünüyorum, öyleyse varım.", author: "René Descartes" },
+  { text: "Sorgulanmamış hayat yaşanmaya değmez.", author: "Sokrates" },
+  { text: "Aynı nehirde iki kez yıkanılmaz.", author: "Herakleitos" },
+  { text: "Damlaya damlaya göl olur.", author: "Atasözü" },
+  { text: "Tatlı dil yılanı deliğinden çıkarır.", author: "Atasözü" },
+  { text: "Güzel gören güzel düşünür.", author: "Atasözü" },
+  { text: "Gülme komşuna, gelir başına.", author: "Atasözü" },
+  { text: "Sabrın sonu selamettir.", author: "Atasözü" },
+  { text: "Başlamak, bitirmenin yarısıdır.", author: "Atasözü" },
+];

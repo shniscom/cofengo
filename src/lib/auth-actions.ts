@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   SESSION_COOKIE_NAME,
@@ -8,6 +8,7 @@ import {
   checkCredentials,
   createSessionToken,
 } from "@/lib/auth";
+import { tooMany } from "@/lib/rate-limit";
 
 export type LoginFormState = {
   error: string | null;
@@ -22,6 +23,11 @@ export async function loginAction(
 
   if (!username || !password) {
     return { error: "Kullanıcı adı ve şifre gerekli." };
+  }
+
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "?";
+  if (tooMany(`login:${ip}`, 10, 600)) {
+    return { error: "Çok fazla deneme yapıldı, 10 dakika sonra tekrar deneyin." };
   }
 
   if (!checkCredentials(username, password)) {

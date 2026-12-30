@@ -126,6 +126,125 @@ function runMigrations(db: DatabaseSync) {
     );
   `);
 
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS content_items (
+      id TEXT PRIMARY KEY,
+      kind TEXT NOT NULL CHECK (kind IN ('video','quote','film')),
+      title TEXT NOT NULL,
+      body TEXT,
+      author TEXT,
+      link_url TEXT,
+      meta TEXT,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS rotation_state (
+      kind TEXT PRIMARY KEY,
+      period_days INTEGER NOT NULL DEFAULT 7,
+      current_id TEXT,
+      current_order INTEGER NOT NULL DEFAULT 0,
+      started_on TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS gifts (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT,
+      tier TEXT NOT NULL DEFAULT 'ikram',
+      weight INTEGER NOT NULL DEFAULT 10,
+      daily_limit INTEGER,
+      valid_days INTEGER NOT NULL DEFAULT 0,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS order_codes (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL,
+      day TEXT NOT NULL,
+      stamps INTEGER NOT NULL DEFAULT 1,
+      gift_device TEXT,
+      stamp_device TEXT,
+      created_at TEXT NOT NULL,
+      UNIQUE (day, code)
+    );
+
+    CREATE TABLE IF NOT EXISTS gift_wins (
+      id TEXT PRIMARY KEY,
+      device_id TEXT NOT NULL,
+      day TEXT NOT NULL,
+      gift_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      description TEXT,
+      tier TEXT NOT NULL,
+      ref TEXT NOT NULL,
+      expires_on TEXT NOT NULL,
+      redeemed_at TEXT,
+      created_at TEXT NOT NULL,
+      UNIQUE (device_id, day)
+    );
+
+    CREATE TABLE IF NOT EXISTS daily_picks (
+      device_id TEXT NOT NULL,
+      day TEXT NOT NULL,
+      kind TEXT NOT NULL CHECK (kind IN ('food','drink')),
+      item_id TEXT NOT NULL,
+      PRIMARY KEY (device_id, day, kind)
+    );
+
+    CREATE TABLE IF NOT EXISTS stamp_cards (
+      device_id TEXT PRIMARY KEY,
+      stamps INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS stamp_rewards (
+      id TEXT PRIMARY KEY,
+      device_id TEXT NOT NULL,
+      ref TEXT NOT NULL,
+      name TEXT NOT NULL,
+      redeemed_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS waiter_calls (
+      id TEXT PRIMARY KEY,
+      device_id TEXT NOT NULL,
+      table_no INTEGER NOT NULL,
+      reason TEXT NOT NULL,
+      done_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS orders (
+      id TEXT PRIMARY KEY,
+      device_id TEXT NOT NULL,
+      table_no INTEGER NOT NULL,
+      lines TEXT NOT NULL,
+      total REAL NOT NULL,
+      note TEXT,
+      status TEXT NOT NULL DEFAULT 'new',
+      code TEXT,
+      created_at TEXT NOT NULL
+    );
+  `);
+
+  // Menu urunleri icin "ne yesem / ne icsem" sinifi. Ilk eklemede kategori
+  // adindan tahmin edilir, admin sonradan degistirebilir.
+  const categoryColumns = db
+    .prepare("PRAGMA table_info(menu_categories)")
+    .all() as { name: string }[];
+  if (!categoryColumns.some((col) => col.name === "pick_kind")) {
+    db.exec("ALTER TABLE menu_categories ADD COLUMN pick_kind TEXT;");
+  }
+
   const menuItemColumns = db
     .prepare("PRAGMA table_info(menu_items)")
     .all() as { name: string }[];

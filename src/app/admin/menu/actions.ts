@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/guard";
 import { revalidatePath } from "next/cache";
 import {
   createMenuCategory,
@@ -22,6 +23,7 @@ function revalidateMenuPaths() {
 }
 
 export async function createCategoryAction(formData: FormData) {
+  await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return;
   const existing = getMenuWithItems();
@@ -30,6 +32,7 @@ export async function createCategoryAction(formData: FormData) {
 }
 
 export async function updateCategoryAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   if (!id || !name) return;
@@ -38,6 +41,7 @@ export async function updateCategoryAction(formData: FormData) {
 }
 
 export async function deleteCategoryAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   deleteMenuCategory(id);
@@ -45,6 +49,7 @@ export async function deleteCategoryAction(formData: FormData) {
 }
 
 export async function moveCategoryAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const direction = String(formData.get("direction") ?? "");
   if (!id || (direction !== "up" && direction !== "down")) return;
@@ -53,6 +58,7 @@ export async function moveCategoryAction(formData: FormData) {
 }
 
 export async function createItemAction(formData: FormData) {
+  await requireAdmin();
   const categoryId = String(formData.get("categoryId") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -82,6 +88,7 @@ export async function createItemAction(formData: FormData) {
 }
 
 export async function updateItemAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -116,6 +123,7 @@ export async function updateItemAction(formData: FormData) {
 }
 
 export async function deleteItemAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const imageUrl = String(formData.get("imageUrl") ?? "");
   if (!id) return;
@@ -125,6 +133,7 @@ export async function deleteItemAction(formData: FormData) {
 }
 
 export async function moveItemAction(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const direction = String(formData.get("direction") ?? "");
   if (!id || (direction !== "up" && direction !== "down")) return;
