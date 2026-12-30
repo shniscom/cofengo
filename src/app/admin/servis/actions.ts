@@ -1,6 +1,8 @@
 "use server";
 
-import { requireStaff } from "@/lib/guard";
+import { after } from "next/server";
+import { getSession, requireStaff } from "@/lib/guard";
+import { notifyStaff, removeSubscription, saveSubscription, type PushSubscriptionInput } from "@/lib/push";
 import { createOrderCode, openRewards, openWins, redeemReward, redeemWin, todaysCodes } from "@/lib/games";
 import { activeOrders, closeCall, openCalls, setOrderStatus, type OrderStatus } from "@/lib/service";
 
@@ -35,4 +37,29 @@ export async function serviceAction(kind: "win" | "reward" | "call" | "order", i
   else if (kind === "call") closeCall(id);
   else if (status && ["preparing", "done", "cancelled"].includes(status)) setOrderStatus(id, status);
   return board();
+}
+
+export async function subscribePushAction(sub: PushSubscriptionInput) {
+  await requireStaff();
+  const session = (await getSession())!;
+  return saveSubscription(sub, session.role, session.version);
+}
+
+export async function unsubscribePushAction(endpoint: string) {
+  await requireStaff();
+  removeSubscription(endpoint);
+}
+
+export async function testPushAction(endpoint: string, delayed = false) {
+  await requireStaff();
+  const send = () => notifyStaff("Cofengo deneme", "Bildirimler çalışıyor ✓", String(endpoint));
+  if (delayed) {
+    // Uygulama kapatilsa da sunucu bildirimi sonradan gonderir.
+    after(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 15000));
+      await send();
+    });
+    return true;
+  }
+  return (await send()) > 0;
 }

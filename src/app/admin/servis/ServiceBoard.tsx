@@ -1,16 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createCodeAction, getBoardAction, serviceAction, type Board } from "./actions";
 import { card, danger, ghost, primary } from "@/components/admin/ui";
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
 
+// Bip sesi tercihi cihazda saklanir; sayfa yeniden acildiginda korunur.
+const SOUND_KEY = "cf-servis-ses";
+const soundListeners = new Set<() => void>();
+const soundStore = {
+  subscribe(listener: () => void) {
+    soundListeners.add(listener);
+    return () => void soundListeners.delete(listener);
+  },
+  get: () => localStorage.getItem(SOUND_KEY) === "1",
+  set(on: boolean) {
+    localStorage.setItem(SOUND_KEY, on ? "1" : "0");
+    soundListeners.forEach((l) => l());
+  },
+};
+
 export default function ServiceBoard({ initial }: { initial: Board }) {
   const [board, setBoard] = useState(initial);
   const [code, setCode] = useState("");
   const [drinks, setDrinks] = useState(1);
-  const [sound, setSound] = useState(false);
+  const sound = useSyncExternalStore(soundStore.subscribe, soundStore.get, () => false);
   const [offline, setOffline] = useState(false);
   const [pending, start] = useTransition();
   const audio = useRef<AudioContext | null>(null);
@@ -27,6 +42,17 @@ export default function ServiceBoard({ initial }: { initial: Board }) {
     }, 5000);
     return () => clearInterval(timer);
   }, []);
+
+  // Tarayici sesi ancak bir dokunustan sonra calar; tercih acik ise ilk dokunusta hazirlanir.
+  useEffect(() => {
+    if (!sound) return;
+    const unlock = () => {
+      audio.current ??= new AudioContext();
+      audio.current.resume();
+    };
+    window.addEventListener("pointerdown", unlock);
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, [sound]);
 
   useEffect(() => {
     const fresh = [...board.calls, ...board.orders].filter((x) => !seen.current.has(x.id));
@@ -57,10 +83,10 @@ export default function ServiceBoard({ initial }: { initial: Board }) {
         onClick={() => {
           audio.current ??= new AudioContext();
           audio.current.resume();
-          setSound(!sound);
+          soundStore.set(!sound);
         }}
       >
-        {sound ? "🔊 Bildirim sesi açık" : "🔇 Bildirim sesini aç"}
+        {sound ? "🔊 Ekran açıkken bip sesi: açık" : "🔇 Ekran açıkken bip sesi: kapalı"}
       </button>
 
       <section className={`${card} text-center`}>

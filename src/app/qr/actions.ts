@@ -1,6 +1,8 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { notifyStaff } from "@/lib/push";
 import { ensureDeviceId, readDeviceId } from "@/lib/device";
 import { claimStamps, drawGift, drawPick, type PickKind } from "@/lib/games";
 import { createCall, createOrder, deviceOrders } from "@/lib/service";
@@ -35,12 +37,17 @@ export async function pickAction(kind: PickKind) {
 }
 
 export async function callWaiterAction(table: number, reason: string) {
-  return createCall(await ensureDeviceId(), table, reason);
+  const result = createCall(await ensureDeviceId(), table, reason);
+  // Musteriyi bekletmemek icin bildirim yanittan sonra gonderilir.
+  if (result.ok) after(() => notifyStaff(`🔔 Masa ${table}`, `${reason} isteniyor`));
+  return result;
 }
 
 export async function createOrderAction(table: number, cart: { id: string; qty: number }[], note: string) {
   if (!Array.isArray(cart)) return { ok: false, message: "Sepetiniz boş." };
-  return createOrder(await ensureDeviceId(), table, cart, String(note));
+  const result = createOrder(await ensureDeviceId(), table, cart, String(note));
+  if (result.ok) after(() => notifyStaff(`🧾 Masa ${table}`, "Yeni sipariş var"));
+  return result;
 }
 
 export async function myOrdersAction() {

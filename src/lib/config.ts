@@ -17,6 +17,8 @@ const DEFAULTS = {
   staffUsername: "",
   staffPasswordHash: "",
   staffVersion: "",
+  vapidPublicKey: "",
+  vapidPrivateKey: "",
   tmdbKey: "",
   omdbKey: "",
   posterTitle: "Menü ve size özel sürprizler için tarayın",
