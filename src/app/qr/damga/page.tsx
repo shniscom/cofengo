@@ -54,7 +54,8 @@ export default async function StampPage() {
           Kart dolunca: <b className="text-gold">{config.stampReward}</b>
         </p>
       </div>
-      <StampForm />
+      <StampForm help={{ waiterEnabled: config.waiterEnabled === "1", orderEnabled: config.orderEnabled === "1", tableCount: Number(config.tableCount) }} />
+      <p className="mt-4 text-center text-xs text-cream/60">Her kod damga için bir kez kullanılır. Aynı kod hediye kutusunda da geçerlidir.</p>
       <p className="mt-5 text-center text-xs text-cream/40">
         Kartınız bu telefonun tarayıcısında saklanır; tarayıcı verilerini silerseniz sıfırlanır.
       </p>

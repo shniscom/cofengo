@@ -19,7 +19,7 @@ export default async function GiftPage() {
       {!win && !available ? (
         <Empty text="Hediye kutusu şu an hazırlanıyor." />
       ) : (
-        <GiftBox initialWin={win} requireCode={config.giftRequireCode === "1"} tiers={GIFT_TIERS} />
+        <GiftBox initialWin={win} requireCode={config.giftRequireCode === "1"} tiers={GIFT_TIERS} help={{ waiterEnabled: config.waiterEnabled === "1", orderEnabled: config.orderEnabled === "1", tableCount: Number(config.tableCount) }} />
       )}
       {coupons.length > 0 && (
         <section className="mt-8">

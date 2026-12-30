@@ -8,6 +8,7 @@ import type { Win } from "@/lib/games";
 import Confetti from "./Confetti";
 import IconBadge from "@/components/ui/IconBadge";
 import CodeInput from "./CodeInput";
+import CodeHelp, { type CodeHelpProps } from "./CodeHelp";
 
 export type TierInfo = Record<string, { label: string; emoji: string }>;
 
@@ -28,10 +29,12 @@ export default function GiftBox({
   initialWin,
   requireCode,
   tiers,
+  help,
 }: {
   initialWin: Win | null;
   requireCode: boolean;
   tiers: TierInfo;
+  help: CodeHelpProps;
 }) {
   const [win, setWin] = useState<Win | null>(initialWin);
   const [phase, setPhase] = useState<"idle" | "shaking" | "open" | "done">(initialWin ? "done" : "idle");
@@ -98,6 +101,7 @@ export default function GiftBox({
 
   return (
     <div className="mt-6 text-center">
+      <p className="rise mx-auto w-fit rounded-full bg-gold/15 px-4 py-2 text-sm font-bold text-gold">Günde 1 hediye hakkınız vardır</p>
       <div className="relative mx-auto w-fit py-10">
         <span className="rays" />
         <button
@@ -114,7 +118,8 @@ export default function GiftBox({
       </div>
       {requireCode && (
         <>
-          <p className="mb-2 text-sm text-cream/70">Siparişinizle verilen kodu girin</p>
+          <CodeHelp {...help} last="Kodu aşağıya yazıp kutunuzu açın." />
+          <p className="mb-2 text-sm text-cream/70">Sipariş kodunuz</p>
           <CodeInput value={code} onChange={setCode} />
         </>
       )}

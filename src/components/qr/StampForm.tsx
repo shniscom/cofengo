@@ -4,8 +4,9 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { claimStampsAction } from "@/app/qr/actions";
 import CodeInput from "./CodeInput";
+import CodeHelp, { type CodeHelpProps } from "./CodeHelp";
 
-export default function StampForm() {
+export default function StampForm({ help }: { help: CodeHelpProps }) {
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
   const [pending, start] = useTransition();
@@ -13,7 +14,8 @@ export default function StampForm() {
 
   return (
     <div className="mt-6 text-center">
-      <p className="mb-2 text-sm text-cream/70">Sipariş kodunuzu girin, damganızı alın</p>
+      <CodeHelp {...help} last="Kodu aşağıya yazıp damganızı alın." />
+      <p className="mb-2 text-sm text-cream/70">Sipariş kodunuz</p>
       <CodeInput value={code} onChange={setCode} />
       <button
         type="button"

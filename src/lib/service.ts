@@ -10,7 +10,7 @@ function validTable(table: number): boolean {
   return Number.isInteger(table) && table >= 1 && table <= Number(getConfig().tableCount);
 }
 
-export const CALL_REASONS = ["Garson", "Hesap", "Su"] as const;
+export const CALL_REASONS = ["Garson", "Hesap", "Su", "Sipariş kodu"] as const;
 
 export function createCall(deviceId: string, table: number, reason: string) {
   if (getConfig().waiterEnabled !== "1") return { ok: false, message: "Bu özellik şu an kapalı." };
