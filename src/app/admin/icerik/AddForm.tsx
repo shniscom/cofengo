@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Fields, { type Values } from "./Fields";
 import { addContentAction, filmDetailsAction, searchFilmsAction } from "./actions";
 import { QUOTE_SUGGESTIONS } from "@/lib/quotes";
@@ -18,18 +18,37 @@ export default function AddForm({ kind }: { kind: ContentKind }) {
   const [pending, start] = useTransition();
   const fill = (values: Values) => setForm((f) => ({ version: f.version + 1, values }));
 
-  const search = () =>
-    start(async () => {
-      const response = await searchFilmsAction(query);
+  const [searching, setSearching] = useState(false);
+  // Yalnizca en son yazilan sorgunun yaniti gosterilir.
+  const latest = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const type = (value: string) => {
+    setQuery(value);
+    setMessage("");
+    clearTimeout(timer.current);
+    const ticket = ++latest.current;
+    if (value.trim().length < 2) {
+      setResults([]);
+      setSearching(false);
+      return;
+    }
+    setSearching(true);
+    timer.current = setTimeout(async () => {
+      const response = await searchFilmsAction(value).catch(() => ({ results: [], error: "Arama yapılamadı." }));
+      if (ticket !== latest.current) return;
+      setSearching(false);
       setResults(response.results);
       setMessage(response.error ?? (response.results.length ? "" : "Sonuç bulunamadı."));
-    });
+    }, 450);
+  };
 
   const select = (id: number) =>
     start(async () => {
       const response = await filmDetailsAction(id);
       if (!response.film) return setMessage(response.error ?? "");
       fill({ title: response.film.title, body: response.film.overview, meta: response.film.meta });
+      latest.current++;
       setResults([]);
       setMessage("Bilgiler dolduruldu, kontrol edip sıraya ekleyin.");
     });
@@ -56,23 +75,25 @@ export default function AddForm({ kind }: { kind: ContentKind }) {
 
       {kind === "film" && (
         <div>
-          <div className="flex gap-2">
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), search())}
-              placeholder="Film adını yazın, bilgileri otomatik getirelim"
-              className={input}
-            />
-            <button type="button" onClick={search} disabled={pending || query.length < 2} className={`${primary} mt-1`}>Ara</button>
-          </div>
-          {pending && <p className="mt-2 text-sm text-espresso-light">Aranıyor…</p>}
+          <input
+            value={query}
+            onChange={(e) => type(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+            placeholder="Film adını yazmaya başlayın, listeden seçin"
+            aria-label="Film ara"
+            autoComplete="off"
+            className={input}
+          />
+          {searching && <p className="mt-2 text-sm text-espresso-light">Aranıyor…</p>}
           {message && <p role="status" className="mt-2 text-sm font-medium text-caramel-dark">{message}</p>}
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {results.map((r) => (
               <button key={r.id} type="button" onClick={() => select(r.id)} className={`${ghost} flex items-center gap-3 text-left`}>
                 {r.poster && <img src={r.poster} alt="" className="h-16 w-11 rounded object-cover" />}
-                <span>{r.title} {r.year && `(${r.year})`}</span>
+                <span>
+                  <b className="block">{r.title} {r.year && `(${r.year})`}</b>
+                  {r.originalTitle && <span className="block text-espresso-light">{r.originalTitle}</span>}
+                </span>
               </button>
             ))}
           </div>
@@ -89,7 +110,7 @@ export default function AddForm({ kind }: { kind: ContentKind }) {
             const result = await addContentAction(data);
             if (result.error) return setMessage(result.error);
             fill({});
-            setQuery("");
+            type("");
             setMessage("Sıraya eklendi ✓");
           });
         }}

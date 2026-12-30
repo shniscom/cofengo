@@ -1,7 +1,8 @@
 import { getConfig } from "./config";
 import type { FilmMeta } from "./content";
+import { fuzzySearch } from "./film-match";
 
-export type FilmSearchResult = { id: number; title: string; year: string; poster: string | null };
+export type FilmSearchResult = { id: number; title: string; originalTitle: string; year: string; poster: string | null };
 export type FilmDetails = { title: string; overview: string; meta: FilmMeta };
 
 const IMG = "https://image.tmdb.org/t/p/w500";
@@ -24,12 +25,22 @@ async function tmdb<T>(path: string, params: Record<string, string> = {}): Promi
 }
 
 export async function searchFilms(query: string): Promise<FilmSearchResult[]> {
-  const data = await tmdb<{
-    results: { id: number; title: string; release_date?: string; poster_path: string | null }[];
-  }>("/search/movie", { query });
-  return data.results.slice(0, 6).map((r) => ({
+  type Raw = {
+    id: number;
+    title: string;
+    original_title: string;
+    popularity: number;
+    release_date?: string;
+    poster_path: string | null;
+  };
+  const films = await fuzzySearch(query, async (q) => {
+    const data = await tmdb<{ results: Raw[] }>("/search/movie", { query: q });
+    return data.results.map((r) => ({ ...r, originalTitle: r.original_title }));
+  });
+  return films.map((r) => ({
     id: r.id,
     title: r.title,
+    originalTitle: r.originalTitle === r.title ? "" : r.originalTitle,
     year: r.release_date?.slice(0, 4) ?? "",
     poster: r.poster_path ? IMG + r.poster_path : null,
   }));
