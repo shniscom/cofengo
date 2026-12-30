@@ -1,5 +1,6 @@
 "use client";
 
+import { HeartIcon } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useState, useTransition } from "react";
 import { toggleLikeAction, getLikeStatusAction, submitCommentAction } from "@/app/actions/social";
 import type { ItemComment } from "@/lib/data";
@@ -87,7 +88,7 @@ export default function ItemSocial({
             : "border-cardline text-espresso-light hover:border-caramel"
         }`}
       >
-        <span>{liked ? "♥" : "♡"}</span>
+        <HeartIcon size={15} weight={liked ? "fill" : "regular"} />
         <span>{likeCount}</span>
       </button>
 

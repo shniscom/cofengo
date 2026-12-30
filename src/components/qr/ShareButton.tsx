@@ -1,5 +1,6 @@
 "use client";
 
+import { ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr";
 import { useState } from "react";
 
 export default function ShareButton({ text }: { text: string }) {
@@ -15,7 +16,8 @@ export default function ShareButton({ text }: { text: string }) {
   };
   return (
     <button type="button" onClick={share} className="glass mx-auto mt-6 block rounded-full px-6 py-3 text-sm font-semibold">
-      {done ? "Kopyalandı ✓" : "↗ Paylaş"}
+      <ShareNetworkIcon size={16} weight="bold" className="mr-2 inline align-[-2px]" />
+      {done ? "Kopyalandı" : "Paylaş"}
     </button>
   );
 }

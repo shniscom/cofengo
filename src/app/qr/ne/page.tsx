@@ -7,7 +7,7 @@ import { logPageView } from "@/lib/analytics";
 export default async function PickPage() {
   logPageView("/qr/ne");
   const deviceId = await readDeviceId();
-  const side = (kind: PickKind, title: string, icon: string) => ({
+  const side = (kind: PickKind, title: string, icon: "food" | "drink") => ({
     kind,
     title,
     icon,
@@ -17,7 +17,7 @@ export default async function PickPage() {
 
   return (
     <Stage title="Ne Yesem Ne İçsem?" eyebrow="kararsız mı kaldın?">
-      <Picker sides={[side("food", "Ne Yesem?", "🍰"), side("drink", "Ne İçsem?", "☕")]} />
+      <Picker sides={[side("food", "Ne Yesem?", "food"), side("drink", "Ne İçsem?", "drink")]} />
     </Stage>
   );
 }

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/guard";
+import { updateSettings } from "@/lib/data";
 import { setConfig, type ConfigKey } from "@/lib/config";
 import { removeStaff, setStaff } from "@/lib/staff";
 
@@ -20,6 +21,8 @@ export async function saveCafeAction(formData: FormData) {
   values.tableCount = String(Math.min(100, Math.max(1, Number(get("tableCount")) || 12)));
   values.stampGoal = String(Math.min(20, Math.max(2, Number(get("stampGoal")) || 10)));
   setConfig(values);
+  updateSettings({ instagram: get("instagram") });
+  revalidatePath("/", "layout");
   revalidatePath("/admin/kafe");
 }
 

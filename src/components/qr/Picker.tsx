@@ -1,12 +1,16 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { CakeIcon, CoffeeIcon } from "@phosphor-icons/react/dist/ssr";
 import { useState } from "react";
 import { pickAction } from "@/app/qr/actions";
 import type { PickItem, PickKind } from "@/lib/games";
 import Confetti from "./Confetti";
+import IconBadge from "@/components/ui/IconBadge";
 
-type Side = { kind: PickKind; title: string; icon: string; names: string[]; initial: PickItem | null };
+const GLYPHS = { food: { icon: CakeIcon, tone: "berry" }, drink: { icon: CoffeeIcon, tone: "coffee" } } as const;
+
+type Side = { kind: PickKind; title: string; icon: "food" | "drink"; names: string[]; initial: PickItem | null };
 
 export default function Picker({ sides }: { sides: Side[] }) {
   const [active, setActive] = useState<PickKind | null>(null);
@@ -53,7 +57,7 @@ export default function Picker({ sides }: { sides: Side[] }) {
             className={`glass rise rounded-3xl px-3 py-7 transition-transform active:scale-95 ${active === s.kind ? "ring-2 ring-gold" : ""}`}
             style={{ animationDelay: `${0.15 + i * 0.1}s` }}
           >
-            <span className="float block text-5xl">{s.icon}</span>
+            <IconBadge icon={GLYPHS[s.icon].icon} tone={GLYPHS[s.icon].tone} size={72} className="float mx-auto" />
             <span className="font-display mt-3 block text-lg font-bold">{s.title}</span>
           </button>
         ))}
@@ -62,7 +66,7 @@ export default function Picker({ sides }: { sides: Side[] }) {
       {celebrate && <Confetti power={0.6} />}
       {spinning && (
         <div className="glass mt-6 overflow-hidden rounded-3xl p-8 text-center" aria-live="polite">
-          <p className="text-4xl">{side?.icon}</p>
+          {side && <IconBadge icon={GLYPHS[side.icon].icon} tone={GLYPHS[side.icon].tone} className="mx-auto" />}
           <p key={reel} className="rise font-display mt-3 min-h-16 text-2xl font-bold" style={{ animationDuration: "0.12s" }}>{reel}</p>
         </div>
       )}
@@ -75,13 +79,13 @@ export default function Picker({ sides }: { sides: Side[] }) {
               <span className="font-script block text-2xl text-gold">bugünkü şansınız</span>
               <span className="font-display mt-1 block text-3xl font-bold">{result.name}</span>
               <span className="mt-1 block text-lg text-gold">{result.price.toFixed(0)} ₺</span>
-              <span className="mt-4 block rounded-xl bg-gold py-3 font-bold text-night">Menüde Gör →</span>
+              <span className="mt-4 block rounded-xl bg-gold py-3 font-bold text-night">Menüde Gör</span>
             </span>
           </a>
-          <p className="mt-4 text-center text-sm text-cream/55">Kader böyle dedi! Yeni öneri için başka bir gün gelin 😊</p>
+          <p className="mt-4 text-center text-sm text-cream/55">Kader böyle dedi! Yeni öneri için başka bir gün gelin</p>
         </div>
       )}
-      {error && <p className="mt-4 text-center text-sm text-[#ffb4a8]">{error}</p>}
+      {error && <p className="mt-4 text-center text-sm text-[#b3372b]">{error}</p>}
     </div>
   );
 }

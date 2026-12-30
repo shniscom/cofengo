@@ -1,9 +1,11 @@
 "use client";
 
+import { BellRingingIcon, FacebookLogoIcon, GoogleLogoIcon, InstagramLogoIcon, TiktokLogoIcon, WhatsappLogoIcon, WifiHighIcon } from "@phosphor-icons/react/dist/ssr";
 import { useState, useTransition } from "react";
 import { callWaiterAction } from "@/app/qr/actions";
 import { readTable, saveTable } from "./table";
 import Sheet from "./Sheet";
+import IconBadge from "@/components/ui/IconBadge";
 
 type Props = {
   instagram: string;
@@ -25,14 +27,14 @@ export default function HubExtras(p: Props) {
   const [pending, start] = useTransition();
 
   const links = [
-    { label: "Instagram", icon: "📸", href: p.instagram },
-    { label: "Facebook", icon: "👍", href: p.facebook },
-    { label: "TikTok", icon: "🎵", href: p.tiktok },
-    { label: "Google'da Puanla", icon: "⭐", href: p.googleReviewUrl },
-    { label: "WhatsApp", icon: "💬", href: p.whatsapp ? `https://wa.me/${p.whatsapp.replace(/\D/g, "")}` : "" },
+    { label: "Instagram", icon: InstagramLogoIcon, tone: "berry" as const, href: p.instagram },
+    { label: "Facebook", icon: FacebookLogoIcon, tone: "sea" as const, href: p.facebook },
+    { label: "TikTok", icon: TiktokLogoIcon, tone: "coffee" as const, href: p.tiktok },
+    { label: "Google'da Puanla", icon: GoogleLogoIcon, tone: "sun" as const, href: p.googleReviewUrl },
+    { label: "WhatsApp", icon: WhatsappLogoIcon, tone: "leaf" as const, href: p.whatsapp ? `https://wa.me/${p.whatsapp.replace(/\D/g, "")}` : "" },
   ].filter((l) => /^https?:\/\//.test(l.href));
 
-  const chip = "glass flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold active:scale-95 transition-transform";
+  const chip = "flex w-18 flex-col items-center gap-1.5 text-center text-[11px] font-semibold leading-tight active:scale-95 transition-transform";
 
   const call = (reason: string) => {
     saveTable(table);
@@ -51,20 +53,21 @@ export default function HubExtras(p: Props) {
           }}
           className="mb-5 w-full rounded-2xl bg-gold py-3.5 font-bold text-night active:scale-[0.98]"
         >
-          🔔 Garson Çağır
+          <BellRingingIcon size={20} weight="fill" className="mr-2 inline align-[-4px]" />
+          Garson Çağır
         </button>
       )}
       <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-cream/50">Bizi takip edin</p>
-      <div className="mt-3 flex flex-wrap justify-center gap-2">
+      <div className="mt-4 flex flex-wrap justify-center gap-x-2 gap-y-4">
         {links.map((l) => (
           <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={chip}>
-            <span>{l.icon}</span>
+            <IconBadge icon={l.icon} tone={l.tone} size={50} />
             {l.label}
           </a>
         ))}
         {p.wifiName && (
           <button type="button" className={chip} onClick={() => setSheet("wifi")}>
-            <span>📶</span> Wi-Fi
+            <IconBadge icon={WifiHighIcon} tone="plum" size={50} /> Wi-Fi
           </button>
         )}
       </div>

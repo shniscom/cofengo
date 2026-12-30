@@ -1,3 +1,4 @@
+import { BellRingingIcon, FilmSlateIcon, GiftIcon, QrCodeIcon } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
 import { getMenuWithItems, getEvents, getGalleryImages } from "@/lib/data";
@@ -24,13 +25,13 @@ export default async function AdminDashboardPage() {
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {[
-          { href: "/admin/servis", title: "🔔 Servis & Kodlar", text: "Sipariş kodu ver, hediye ve çağrıları takip et" },
-          { href: "/admin/icerik", title: "🎬 Video · Söz · Film", text: "Sırayı düzenle, kendiliğinden dönsün" },
-          { href: "/admin/hediye", title: "🎁 Hediyeler", text: "Ödülleri ve çıkma ihtimallerini ayarla" },
-          { href: "/admin/qr", title: "🔳 QR Baskı", text: "Masa kartı ve etiket çıktısı al" },
+          { href: "/admin/servis", icon: BellRingingIcon, title: "Servis & Kodlar", text: "Sipariş kodu ver, hediye ve çağrıları takip et" },
+          { href: "/admin/icerik", icon: FilmSlateIcon, title: "Video · Söz · Film", text: "Sırayı düzenle, kendiliğinden dönsün" },
+          { href: "/admin/hediye", icon: GiftIcon, title: "Hediyeler", text: "Ödülleri ve çıkma ihtimallerini ayarla" },
+          { href: "/admin/qr", icon: QrCodeIcon, title: "QR Baskı", text: "Masa kartı ve etiket çıktısı al" },
         ].map((q) => (
           <Link key={q.href} href={q.href} className="rounded-2xl border border-cardline bg-cream p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-caramel">
-            <p className="font-display text-lg font-bold">{q.title}</p>
+            <p className="font-display flex items-center gap-2 text-lg font-bold"><q.icon size={22} weight="fill" className="text-caramel-dark" /> {q.title}</p>
             <p className="mt-1 text-sm text-espresso-light">{q.text}</p>
           </Link>
         ))}

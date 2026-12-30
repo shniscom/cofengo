@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSettings } from "@/lib/data";
+import SocialLinks from "./SocialLinks";
 
 export default async function Footer() {
   const settings = getSettings();
@@ -51,28 +52,7 @@ export default async function Footer() {
               </Link>
             </li>
           </ul>
-          <div className="mt-4 flex gap-4 text-sm">
-            {settings.instagram && (
-              <a
-                href={settings.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-caramel"
-              >
-                Instagram
-              </a>
-            )}
-            {settings.facebook && (
-              <a
-                href={settings.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-caramel"
-              >
-                Facebook
-              </a>
-            )}
-          </div>
+          <SocialLinks className="mt-5" />
         </div>
       </div>
       <div className="border-t border-cream/10 py-4 text-center text-xs text-cream/50">

@@ -32,7 +32,7 @@ export default function StampForm() {
       >
         Damga Al
       </button>
-      {message && <p className={`pop mt-3 font-semibold ${message.ok ? "text-gold" : "text-[#ffb4a8]"}`}>{message.message}</p>}
+      {message && <p className={`pop mt-3 font-semibold ${message.ok ? "text-gold" : "text-[#b3372b]"}`}>{message.message}</p>}
     </div>
   );
 }

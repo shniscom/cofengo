@@ -2,6 +2,7 @@ import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
 import { card, input, label, primary } from "@/components/admin/ui";
 import { getConfig } from "@/lib/config";
+import { getSettings } from "@/lib/data";
 import { saveCafeAction } from "./actions";
 import StaffForm from "./StaffForm";
 
@@ -33,7 +34,7 @@ export default async function CafeSettingsPage() {
     <AdminShell>
       <h1 className="font-display text-2xl font-bold">Kafe Ayarları</h1>
       <p className="mt-1 text-sm text-espresso-light">
-        Instagram, Facebook ve WhatsApp bilgileri <Link href="/admin/ayarlar" className="underline">Site Ayarları</Link> sayfasındadır.
+        Facebook ve WhatsApp bilgileri <Link href="/admin/ayarlar" className="underline">Site Ayarları</Link> sayfasındadır.
       </p>
       <form action={saveCafeAction} className="mt-4 max-w-2xl space-y-4">
         <section className={`${card} space-y-3`}>
@@ -54,6 +55,10 @@ export default async function CafeSettingsPage() {
           {field("wifiName", "Wi-Fi adı")}
           {field("wifiPassword", "Wi-Fi şifresi")}
           {field("googleReviewUrl", "Google değerlendirme linki", "https://g.page/r/…/review")}
+          <label className={label}>
+            Instagram linki
+            <input name="instagram" defaultValue={getSettings().instagram} placeholder="https://instagram.com/…" className={input} />
+          </label>
           {field("tiktok", "TikTok linki", "https://tiktok.com/@…")}
           <p className="text-xs text-espresso-light">Boş bırakılan bağlantı müşteriye gösterilmez.</p>
         </section>

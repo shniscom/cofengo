@@ -1,5 +1,6 @@
 "use client";
 
+import { ReceiptIcon, ShoppingBagIcon } from "@phosphor-icons/react/dist/ssr";
 import { createContext, useContext, useEffect, useState, useTransition } from "react";
 import { createOrderAction, myOrdersAction } from "@/app/qr/actions";
 import type { Order } from "@/lib/service";
@@ -13,10 +14,10 @@ type Cart = Record<string, Item & { qty: number }>;
 const CartContext = createContext<{ cart: Cart; change: (item: Item, delta: number) => void } | null>(null);
 
 const STATUS: Record<Order["status"], string> = {
-  new: "⏳ Onay bekliyor",
-  preparing: "👨‍🍳 Hazırlanıyor",
-  done: "✅ Teslim edildi",
-  cancelled: "✖ İptal edildi",
+  new: "Onay bekliyor",
+  preparing: "Hazırlanıyor",
+  done: "Teslim edildi",
+  cancelled: "İptal edildi",
 };
 
 export function OrderProvider({ children, tableCount }: { children: React.ReactNode; tableCount: number }) {
@@ -78,7 +79,10 @@ export function OrderProvider({ children, tableCount }: { children: React.ReactN
           }}
           className="pop fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between rounded-2xl bg-espresso px-5 py-4 font-bold text-cream shadow-2xl"
         >
-          <span>{count > 0 ? `🛒 Sepetim (${count})` : "🧾 Siparişlerim"}</span>
+          <span className="flex items-center gap-2">
+            {count > 0 ? <ShoppingBagIcon size={20} weight="fill" /> : <ReceiptIcon size={20} weight="fill" />}
+            {count > 0 ? `Sepetim (${count})` : "Siparişlerim"}
+          </span>
           <span>{count > 0 ? `${total.toFixed(0)} ₺` : STATUS[orders[0].status]}</span>
         </button>
       )}
@@ -117,7 +121,7 @@ export function OrderProvider({ children, tableCount }: { children: React.ReactN
                   Sipariş kodunuz: <b className="font-mono text-lg">{o.code}</b>
                   <br />
                   <a href="/qr/hediye" className="font-bold text-caramel-dark underline">
-                    Hediye kutunuzu açın 🎁
+                    Hediye kutunuzu açın
                   </a>
                 </p>
               )}

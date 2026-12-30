@@ -1,9 +1,12 @@
 "use client";
 
+import { CoffeeIcon, GiftIcon, MusicNotesIcon, SparkleIcon, TagIcon, TicketIcon, TrophyIcon } from "@phosphor-icons/react/dist/ssr";
+import type { Icon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { drawGiftAction } from "@/app/qr/actions";
 import type { Win } from "@/lib/games";
 import Confetti from "./Confetti";
+import IconBadge from "@/components/ui/IconBadge";
 import CodeInput from "./CodeInput";
 
 export type TierInfo = Record<string, { label: string; emoji: string }>;
@@ -18,6 +21,8 @@ export function Clock() {
   }, []);
   return <span className="font-mono">{now}</span>;
 }
+
+const TIER_ICONS: Record<string, Icon> = { buyuk: TrophyIcon, indirim: TagIcon, ikram: CoffeeIcon, eglence: MusicNotesIcon, kupon: TicketIcon };
 
 export default function GiftBox({
   initialWin,
@@ -60,20 +65,20 @@ export default function GiftBox({
   };
 
   if (phase === "done" && win) {
-    const tier = tiers[win.tier] ?? { label: "Hediye", emoji: "🎁" };
+    const tier = tiers[win.tier] ?? { label: "Hediye" };
     return (
       <div className="mt-8 text-center">
         {fresh && <Confetti power={win.tier === "buyuk" ? 2 : 1} />}
         <div className="relative">
           <span className="rays" />
           <div className="glass pop relative rounded-3xl px-6 py-9">
-            <div className="float text-7xl">{tier.emoji}</div>
+            <IconBadge icon={TIER_ICONS[win.tier] ?? GiftIcon} tone="sun" size={88} className="float mx-auto" />
             <p className="font-script mt-3 text-2xl text-gold">{tier.label}</p>
             <h2 className="font-display mt-1 text-3xl font-bold">{win.name}</h2>
             {win.description && <p className="mt-2 text-cream/75">{win.description}</p>}
             <div className="mt-5 rounded-2xl border-2 border-dashed border-gold/60 p-3">
               {win.redeemedAt ? (
-                <p className="font-bold text-cream/60">✓ Bu hediye kullanıldı</p>
+                <p className="font-bold text-cream/60">Bu hediye kullanıldı</p>
               ) : (
                 <>
                   <p className="text-xs text-cream/60">Personele bu ekranı gösterin</p>
@@ -85,7 +90,7 @@ export default function GiftBox({
           </div>
         </div>
         <p className="mt-6 text-sm text-cream/60">
-          Bugünkü size özel hediyeniz bu. Yeni bir hediye için başka bir gün tekrar deneyin ✨
+          Bugünkü size özel hediyeniz bu. Yeni bir hediye için başka bir gün tekrar deneyin.
         </p>
       </div>
     );
@@ -101,11 +106,11 @@ export default function GiftBox({
           aria-label="Hediye kutusunu aç"
           className={`gift-box relative block ${phase === "shaking" ? "gift-shake" : phase === "open" ? "gift-open" : "gift-idle"}`}
         >
-          <span className="bow">🎀</span>
+          <span className="bow" />
           <span className="lid" />
           <span className="body" />
         </button>
-        {phase === "open" && <span className="pop absolute inset-x-0 top-10 text-6xl">✨</span>}
+        {phase === "open" && <SparkleIcon size={64} weight="fill" className="pop absolute inset-x-0 top-10 mx-auto text-[#e0a23a]" />}
       </div>
       {requireCode && (
         <>
@@ -114,9 +119,9 @@ export default function GiftBox({
         </>
       )}
       <button type="button" onClick={open} disabled={phase !== "idle"} className="mt-5 w-full rounded-2xl bg-gold py-4 text-lg font-bold text-night active:scale-[0.98] disabled:opacity-60">
-        {phase === "idle" ? "🎁 Kutuyu Aç" : "Açılıyor…"}
+        {phase === "idle" ? "Kutuyu Aç" : "Açılıyor…"}
       </button>
-      {error && <p role="alert" className="pop mt-3 text-sm font-semibold text-[#ffb4a8]">{error}</p>}
+      {error && <p role="alert" className="pop mt-3 text-sm font-semibold text-[#b3372b]">{error}</p>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { PlayIcon } from "@phosphor-icons/react/dist/ssr";
 import Stage, { Empty } from "@/components/qr/Stage";
 import NextInfo from "@/components/qr/NextInfo";
 import { getCurrent, periodTitle } from "@/lib/content";
@@ -30,7 +31,8 @@ export default function VideoPage() {
             {item.body && <p className="mt-2 whitespace-pre-wrap text-sm text-cream/75">{item.body}</p>}
             {item.linkUrl && (
               <a href={item.linkUrl} target="_blank" rel="noopener noreferrer" className="mt-4 block rounded-xl bg-gold py-3 font-bold text-night">
-                ▶ Videoyu Aç
+                <PlayIcon size={16} weight="fill" className="mr-2 inline align-[-2px]" />
+                Videoyu Aç
               </a>
             )}
           </div>

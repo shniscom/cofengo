@@ -4,6 +4,8 @@ import { getConfig } from "@/lib/config";
 import { readDeviceId } from "@/lib/device";
 import { getStampCard, openRewards } from "@/lib/games";
 import { logPageView } from "@/lib/analytics";
+import { CoffeeIcon, ConfettiIcon, GiftIcon } from "@phosphor-icons/react/dist/ssr";
+import IconBadge from "@/components/ui/IconBadge";
 
 export default async function StampPage() {
   logPageView("/qr/damga");
@@ -25,7 +27,7 @@ export default async function StampPage() {
     <Stage title="Damga Kartım" eyebrow="biriktirdikçe kazan">
       {rewards.map((r) => (
         <div key={r.id} className="pop mt-6 rounded-3xl border-2 border-dashed border-gold p-5 text-center">
-          <p className="text-4xl">🎉</p>
+          <IconBadge icon={ConfettiIcon} tone="sun" className="mx-auto mb-2" />
           <p className="font-display text-xl font-bold">{r.name}</p>
           <p className="mt-2 text-xs text-cream/60">Personele bu kodu gösterin</p>
           <p className="font-mono text-3xl font-bold tracking-[0.3em] text-gold">{r.ref}</p>
@@ -44,7 +46,7 @@ export default async function StampPage() {
               }`}
               style={{ animationDelay: `${0.2 + i * 0.05}s` }}
             >
-              {i < stamps ? "☕" : i === goal - 1 ? "🎁" : i + 1}
+              {i < stamps ? <CoffeeIcon size={22} weight="fill" /> : i === goal - 1 ? <GiftIcon size={22} weight="fill" /> : i + 1}
             </span>
           ))}
         </div>

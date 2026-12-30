@@ -1,3 +1,4 @@
+import { BellRingingIcon, FilmSlateIcon, GearSixIcon, GiftIcon, QrCodeIcon } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { logoutAction } from "@/lib/auth-actions";
 import { getSession } from "@/lib/guard";
@@ -7,11 +8,11 @@ const GROUPS = [
     title: "Kafe",
     items: [
       { href: "/admin", label: "Panel" },
-      { href: "/admin/servis", label: "🔔 Servis & Kodlar" },
-      { href: "/admin/icerik", label: "🎬 Video · Söz · Film" },
-      { href: "/admin/hediye", label: "🎁 Hediye & Oyunlar" },
-      { href: "/admin/qr", label: "🔳 QR Baskı" },
-      { href: "/admin/kafe", label: "⚙️ Kafe Ayarları" },
+      { href: "/admin/servis", icon: BellRingingIcon, label: "Servis & Kodlar" },
+      { href: "/admin/icerik", icon: FilmSlateIcon, label: "Video · Söz · Film" },
+      { href: "/admin/hediye", icon: GiftIcon, label: "Hediye & Oyunlar" },
+      { href: "/admin/qr", icon: QrCodeIcon, label: "QR Baskı" },
+      { href: "/admin/kafe", icon: GearSixIcon, label: "Kafe Ayarları" },
     ],
   },
   {
@@ -53,7 +54,10 @@ export default async function AdminShell({ children }: { children: React.ReactNo
               <div key={group.title} className="flex gap-1 md:flex-col">
                 <p className="hidden px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-widest text-caramel md:block">{group.title}</p>
                 {group.items.map((item) => (
-                  <Link key={item.href} href={item.href} className={link}>{item.label}</Link>
+                  <Link key={item.href} href={item.href} className={link}>
+                    {"icon" in item && item.icon && <item.icon size={17} weight="fill" className="mr-2 inline align-[-3px] text-caramel-dark" />}
+                    {item.label}
+                  </Link>
                 ))}
               </div>
             ))}

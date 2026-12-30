@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSettings } from "@/lib/data";
+import SocialLinks from "@/components/site/SocialLinks";
 import { logPageView } from "@/lib/analytics";
 
 export const metadata: Metadata = {
@@ -37,26 +38,7 @@ export default async function ContactPage() {
             WhatsApp&apos;tan Yaz
           </a>
         )}
-        {settings.instagram && (
-          <a
-            href={settings.instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-espresso px-6 py-3 text-sm font-semibold text-espresso hover:bg-espresso hover:text-cream"
-          >
-            Instagram
-          </a>
-        )}
-        {settings.facebook && (
-          <a
-            href={settings.facebook}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-espresso px-6 py-3 text-sm font-semibold text-espresso hover:bg-espresso hover:text-cream"
-          >
-            Facebook
-          </a>
-        )}
+        <SocialLinks className="items-center justify-center" />
       </div>
 
       {settings.mapEmbedUrl && (

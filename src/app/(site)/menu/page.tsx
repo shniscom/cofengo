@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { getMenuWithItems, getLikeCounts, getApprovedCommentsByItem } from "@/lib/data";
+import Scene from "@/components/ui/Scene";
+import CategoryRail from "@/components/ui/CategoryRail";
+import { getGalleryImages, getMenuWithItems, getLikeCounts, getApprovedCommentsByItem } from "@/lib/data";
 import ImageOrPlaceholder from "@/components/site/ImageOrPlaceholder";
 import ItemSocial from "@/components/site/ItemSocial";
 import { logPageView } from "@/lib/analytics";
@@ -20,14 +22,13 @@ export default async function MenuPage() {
   const commentsByItem = getApprovedCommentsByItem();
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-16">
-      <div className="text-center">
-        <h1 className="font-display text-4xl font-bold text-espresso">Menümüz</h1>
-        <p className="mt-3 text-espresso-light">
-          Taze malzemelerle, özenle hazırladığımız lezzetlerimiz.
-        </p>
-      </div>
-
+    <div>
+      <Scene photo={getGalleryImages()[0]?.imageUrl} className="px-6 pb-28 pt-16 text-center">
+        <p className="font-script text-3xl text-[#ffdcae]">afiyet olsun</p>
+        <h1 className="font-display text-5xl font-bold">Menümüz</h1>
+        <p className="mt-3 opacity-90">Taze malzemelerle, özenle hazırladığımız lezzetlerimiz.</p>
+      </Scene>
+      <div className="mx-auto max-w-4xl px-6 pb-16">
       {categories.length === 0 && (
         <p className="mt-12 text-center text-espresso-light">
           Menü henüz eklenmedi. Admin panelinden kategori ve ürün ekleyebilirsiniz.
@@ -35,35 +36,22 @@ export default async function MenuPage() {
       )}
 
       {categories.length > 1 && (
-        <nav
-          aria-label="Kategoriler"
-          className="sticky top-16 z-30 -mx-6 mt-8 flex gap-2 overflow-x-auto border-y border-cardline bg-cream/95 px-6 py-3 backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {categories.map((category) => (
-            <a
-              key={category.id}
-              href={`#kategori-${category.id}`}
-              className="flex-none whitespace-nowrap rounded-full border border-cardline px-4 py-1.5 text-sm font-medium text-espresso-light transition-colors hover:border-caramel hover:text-caramel-dark"
-            >
-              {category.name}
-            </a>
-          ))}
-        </nav>
+        <div className="sticky top-16 z-30 -mx-6 bg-cream/95 backdrop-blur">
+          <CategoryRail categories={categories} />
+        </div>
       )}
 
-      <div className="mt-12 space-y-14">
+      <div className="mt-8 space-y-12">
         {categories.map((category) => (
-          <section key={category.id} id={`kategori-${category.id}`} className="scroll-mt-36">
-            <h2 className="font-display border-b border-cardline pb-3 text-2xl font-bold text-espresso">
-              {category.name}
-            </h2>
-            <div className="mt-6 mx-auto max-w-2xl space-y-5">
+          <section key={category.id} id={`kategori-${category.id}`} className="scroll-mt-44">
+            <h2 className="font-display text-2xl font-bold text-espresso">{category.name}</h2>
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
               {category.items.map((item) => (
-                <div key={item.id} className="flex gap-5">
-                  <div className="relative h-28 w-28 flex-none overflow-hidden rounded-xl">
+                <div key={item.id} className="flex gap-4 rounded-3xl border border-cardline bg-white/70 p-3 shadow-[0_14px_30px_-20px_rgba(90,52,28,0.5)]">
+                  <div className="relative h-28 w-28 flex-none overflow-hidden rounded-2xl">
                     <ImageOrPlaceholder src={item.imageUrl} alt={item.name} />
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="font-semibold text-espresso">
                         {item.name}
@@ -73,32 +61,21 @@ export default async function MenuPage() {
                           </span>
                         )}
                       </h3>
-                      <span className="whitespace-nowrap font-semibold text-caramel-dark">
+                      <span className="whitespace-nowrap rounded-full bg-cream-dark px-2.5 py-0.5 text-sm font-bold text-caramel-dark">
                         {formatPrice(item.price)}
                       </span>
                     </div>
-                    {item.description && (
-                      <p className="mt-1 text-sm text-espresso-light">{item.description}</p>
-                    )}
-                    {item.allergens && (
-                      <p className="mt-1 text-xs italic text-espresso-light/80">
-                        Alerjen: {item.allergens}
-                      </p>
-                    )}
-                    <ItemSocial
-                      itemId={item.id}
-                      initialLikeCount={likeCounts[item.id] ?? 0}
-                      comments={commentsByItem[item.id] ?? []}
-                    />
+                    {item.description && <p className="mt-1 text-sm text-espresso-light">{item.description}</p>}
+                    {item.allergens && <p className="mt-1 text-xs italic text-espresso-light/80">Alerjen: {item.allergens}</p>}
+                    <ItemSocial itemId={item.id} initialLikeCount={likeCounts[item.id] ?? 0} comments={commentsByItem[item.id] ?? []} />
                   </div>
                 </div>
               ))}
-              {category.items.length === 0 && (
-                <p className="text-sm text-espresso-light">Bu kategoride henüz ürün yok.</p>
-              )}
+              {category.items.length === 0 && <p className="text-sm text-espresso-light">Bu kategoride henüz ürün yok.</p>}
             </div>
           </section>
         ))}
+      </div>
       </div>
     </div>
   );

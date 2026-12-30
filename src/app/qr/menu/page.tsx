@@ -2,7 +2,10 @@ import Link from "next/link";
 import ImageOrPlaceholder from "@/components/site/ImageOrPlaceholder";
 import ItemSocial from "@/components/site/ItemSocial";
 import { AddButton, OrderProvider } from "@/components/qr/OrderCart";
-import { getMenuWithItems, getLikeCounts, getApprovedCommentsByItem } from "@/lib/data";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
+import Scene from "@/components/ui/Scene";
+import CategoryRail from "@/components/ui/CategoryRail";
+import { getGalleryImages, getMenuWithItems, getLikeCounts, getApprovedCommentsByItem } from "@/lib/data";
 import { getConfig } from "@/lib/config";
 import { logPageView } from "@/lib/analytics";
 
@@ -16,27 +19,28 @@ export default function QrMenuPage() {
 
   const content = (
     <main className="flex-1 pb-28">
-      <div className="sticky top-0 z-30 border-b border-cardline bg-cream/95 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-          <Link href="/qr" className="rounded-full border border-cardline px-4 py-1.5 text-sm font-semibold">← Kartlar</Link>
-          <h1 className="font-display text-xl font-bold">Menü</h1>
+      <Scene photo={getGalleryImages()[0]?.imageUrl} className="px-4 pb-20 pt-4">
+        <div className="mx-auto max-w-2xl">
+          <Link href="/qr" className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-espresso shadow">
+            <ArrowLeftIcon size={16} weight="bold" /> Kartlar
+          </Link>
+          <p className="font-script mt-4 text-center text-2xl text-[#ffdcae]">afiyet olsun</p>
+          <h1 className="font-display text-center text-4xl font-bold">Menü</h1>
         </div>
-        <nav aria-label="Kategoriler" className="mx-auto flex max-w-2xl gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
-          {categories.map((c) => (
-            <a key={c.id} href={`#kategori-${c.id}`} className="flex-none rounded-full border border-cardline bg-white/60 px-4 py-1.5 text-sm font-medium">
-              {c.name}
-            </a>
-          ))}
-        </nav>
+      </Scene>
+      <div className="sticky top-0 z-30 bg-cream/95 backdrop-blur">
+        <div className="mx-auto max-w-2xl">
+          <CategoryRail categories={categories} />
+        </div>
       </div>
-      <div className="mx-auto max-w-2xl space-y-10 px-4 pt-8">
+      <div className="mx-auto max-w-2xl space-y-10 px-4 pt-5">
         {categories.map((c) => (
           <section key={c.id} id={`kategori-${c.id}`} className="scroll-mt-32">
-            <h2 className="font-display border-b border-cardline pb-2 text-2xl font-bold">{c.name}</h2>
-            <div className="mt-5 space-y-5">
+            <h2 className="font-display text-2xl font-bold">{c.name}</h2>
+            <div className="mt-4 space-y-3">
               {c.items.map((item) => (
-                <div key={item.id} id={`urun-${item.id}`} className="menu-item flex scroll-mt-40 gap-4">
-                  <div className="relative h-24 w-24 flex-none overflow-hidden rounded-xl">
+                <div key={item.id} id={`urun-${item.id}`} className="menu-item flex scroll-mt-40 gap-4 rounded-3xl border border-cardline bg-white/80 p-3 shadow-[0_14px_30px_-20px_rgba(90,52,28,0.5)]">
+                  <div className="relative h-24 w-24 flex-none overflow-hidden rounded-2xl">
                     <ImageOrPlaceholder src={item.imageUrl} alt={item.name} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -45,7 +49,7 @@ export default function QrMenuPage() {
                         {item.name}
                         {!item.isAvailable && <span className="ml-2 rounded-full bg-espresso/10 px-2 py-0.5 text-xs">Tükendi</span>}
                       </h3>
-                      <span className="whitespace-nowrap font-semibold text-caramel-dark">{item.price.toFixed(0)} ₺</span>
+                      <span className="whitespace-nowrap rounded-full bg-cream-dark px-2.5 py-0.5 text-sm font-bold text-caramel-dark">{item.price.toFixed(0)} ₺</span>
                     </div>
                     {item.description && <p className="mt-1 text-sm text-espresso-light">{item.description}</p>}
                     {item.allergens && <p className="mt-1 text-xs italic text-espresso-light/80">Alerjen: {item.allergens}</p>}
